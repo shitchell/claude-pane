@@ -886,6 +886,12 @@ function __action-run-generate-script() {
         printf '%s\n' "S_RESET=\$'\\e[0m'"
         printf '%s\n' "C_CYAN=\$'\\e[36m'"
 
+        # Pager env: the pane script is non-interactive, so ~/.bashrc (where
+        # LESSOPEN/LESS usually live) never runs. Without these, less/lesslive
+        # in a pane skips ~/.lessfilter and shows plain text.
+        printf '%s\n' 'command -v lesspipe >/dev/null 2>&1 && : "${LESSOPEN:=| lesspipe %s}" "${LESSCLOSE:=lesspipe %s %s}" && export LESSOPEN LESSCLOSE'
+        printf '%s\n' ': "${LESS:=-R}"; export LESS'
+
         # Exit trap
         printf '%s\n' '__exit_code=0'
         printf '%s\n' 'trap '"'"'__on_exit'"'"' EXIT'
